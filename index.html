@@ -49,7 +49,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <style>
 #stage{grid-area:stage;position:relative;overflow:hidden;margin:0 8px}
 .pane{position:absolute;border-radius:16px;overflow:hidden;background:#1a1b1f;border:2px solid #3c3e45;box-shadow:0 0 0 1px #000,0 0 24px rgba(255,255,255,.08)}
-.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--cy,50%);transform-origin:50% var(--cy,50%)}
+.pane{touch-action:none;cursor:grab}
+.vw{position:absolute;inset:0;overflow:hidden}
+.vw.mir{transform:scaleX(-1)}
+.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pan{position:absolute;left:8px;bottom:52px;display:flex;background:rgba(0,0,0,.62);border-radius:22px;z-index:4;color:#fff}
+.pan button{width:42px;height:40px;display:grid;place-items:center}
+.pan svg{width:24px;height:24px;stroke-width:2.6}
 .zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.62);border-radius:22px;z-index:4;color:#fff}
 .zm button{width:42px;height:40px;font-size:22px;font-weight:700;display:grid;place-items:center}
 .zm b{font-size:13px;font-variant-numeric:tabular-nums;min-height:22px;display:grid;place-items:center;cursor:pointer}
@@ -80,8 +86,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #toast.on{opacity:1}
 </style>
 <main id="stage">
-  <div class="pane" id="pV"><video playsinline muted autoplay></video><button class="tag" id="tV" aria-pressed="true"><i></i><span class="lbl">Em pé</span> 9:16</button><div class="zm"><button data-z="zV" data-d="1" aria-label="Aproximar vertical">+</button><b data-r="zV" id="zVv" title="Voltar para 1×">1,0×</b><button data-z="zV" data-d="-1" aria-label="Afastar vertical">−</button></div></div>
-  <div class="pane" id="pH"><video playsinline muted autoplay></video><button class="tag" id="tH" aria-pressed="true"><i></i><span class="lbl">Deitado</span> 16:9</button><div class="zm"><button data-z="zH" data-d="1" aria-label="Aproximar horizontal">+</button><b data-r="zH" id="zHv" title="Voltar para 1×">1,0×</b><button data-z="zH" data-d="-1" aria-label="Afastar horizontal">−</button></div></div>
+  <div class="pane" id="pV"><div class="vw"><video playsinline muted autoplay></video></div><div class="pan"><button data-p="V" data-d="-1" aria-label="Subir enquadramento em pé"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button data-p="V" data-d="1" aria-label="Descer enquadramento em pé"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><button class="tag" id="tV" aria-pressed="true"><i></i><span class="lbl">Em pé</span> 9:16</button><div class="zm"><button data-z="zV" data-d="1" aria-label="Aproximar vertical">+</button><b data-r="zV" id="zVv" title="Voltar para 1×">1,0×</b><button data-z="zV" data-d="-1" aria-label="Afastar vertical">−</button></div></div>
+  <div class="pane" id="pH"><div class="vw"><video playsinline muted autoplay></video></div><div class="pan"><button data-p="H" data-d="-1" aria-label="Subir enquadramento deitado"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button data-p="H" data-d="1" aria-label="Descer enquadramento deitado"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><button class="tag" id="tH" aria-pressed="true"><i></i><span class="lbl">Deitado</span> 16:9</button><div class="zm"><button data-z="zH" data-d="1" aria-label="Aproximar horizontal">+</button><b data-r="zH" id="zHv" title="Voltar para 1×">1,0×</b><button data-z="zH" data-d="-1" aria-label="Afastar horizontal">−</button></div></div>
   <section id="pr" aria-label="Teleprompter (arraste para rolar)">
     <div id="sc"><div id="tx"></div></div>
     <div id="mark"></div>
@@ -242,7 +248,7 @@ input[type=range]{accent-color:var(--rec);height:30px;width:100%}
     <div class="f"><label for="kmir">Espelhar texto (vidro de teleprompter)</label><input id="kmir" type="checkbox" data-k="mir"></div>
     <div class="f"><label for="kcd">Contagem antes de gravar</label><select id="kcd" data-k="cd"><option value="0">Sem contagem</option><option value="3">3 segundos</option><option value="5">5 segundos</option></select></div>
     <div class="f"><label for="kq">Qualidade</label><select id="kq" data-k="q"><option value="1080">1080p (melhor)</option><option value="720">720p (aparelho mais leve)</option></select></div>
-    <div class="f"><label for="kcrop">Enquadramento dos cortes</label><select id="kcrop" data-k="crop"><option value="0.5">Centro</option><option value="0.3">Mais para cima</option></select></div>
+    <p class="note">Enquadramento: arraste a imagem dentro de cada quadro, ou use as setas ▲ ▼, para escolher o que aparece em cada vídeo. Toque no número do zoom para voltar ao normal.</p>
     <div class="f"><label for="klang">Idioma do modo Voz</label><select id="klang" data-k="lang"><option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en-US">Inglês</option><option value="es-ES">Espanhol</option></select></div>
     <div class="f"><label for="ksens">Sensibilidade do modo Ritmo</label><input id="ksens" type="range" min="1" max="10" step="1" data-k="sens"></div>
     <p class="note">No modo Ritmo, o tracinho branco no medidor de áudio mostra a partir de qual volume o texto anda.</p>
@@ -285,7 +291,7 @@ Quando ela congela, as moléculas se organizam numa rede cristalina cheia de esp
 É por isso que os lagos congelam de cima para baixo, e a vida continua lá embaixo.
 
 Salva esse vídeo e manda para quem vai fazer o ENEM!`;
-const D={fs:30,ph:40,po:55,ta:'center',mir:false,cd:3,q:'1080',crop:.5,lang:'pt-BR',sens:6,vel:9,mode:'auto',fV:true,fH:true,zV:1,zH:1,mic:''};
+const D={fs:30,ph:40,po:55,ta:'center',mir:false,cd:3,q:'1080',lang:'pt-BR',sens:6,vel:9,mode:'auto',fV:true,fH:true,zV:1,zH:1,xV:.5,yV:.5,xH:.5,yH:.5,mic:''};
 const set=Object.assign({},D,LS.get('set',{}));
 let script=LS.get('script',SAMPLE), facing=LS.get('facing','user');
 const save=()=>LS.set('set',set);
@@ -462,7 +468,8 @@ async function startCam(){
   }
   for(const v of [vV,vH]){v.srcObject=stream;try{await v.play()}catch(e){}}
   vidT();
-  $('#gate').hidden=true;$('#help').hidden=true;$('#gate').classList.remove('helping','framed');
+  $('#gate').hidden=true;$('#help').hidden=true;
+  if(!LS.get('hintPan',false)){LS.set('hintPan',true);setTimeout(()=>toast('Dica: arraste a imagem de cada quadro para cima ou para baixo para ajustar o enquadramento.'),800)}$('#gate').classList.remove('helping','framed');
   setupAudio();
   if(rvfc&&!vfOn){vfOn=true;src.requestVideoFrameCallback(vf)}
 }
@@ -497,9 +504,9 @@ function pickMime(){
 function drawFrames(){
   const vw=src.videoWidth,vh=src.videoHeight;if(!vw)return;
   for(const it of recItems){
-    const A=it.w/it.h,z=it.k==='em-pe'?set.zV:set.zH;let cw,ch;if(vw/vh>A){ch=vh;cw=vh*A}else{cw=vw;ch=vw/A}
+    const A=it.w/it.h,k=it.k==='em-pe'?'V':'H',z=set['z'+k];let cw,ch;if(vw/vh>A){ch=vh;cw=vh*A}else{cw=vw;ch=vw/A}
     cw/=z;ch/=z;
-    it.ctx.drawImage(src,(vw-cw)/2,(vh-ch)*set.crop,cw,ch,0,0,it.w,it.h);
+    it.ctx.drawImage(src,(vw-cw)*set['x'+k],(vh-ch)*set['y'+k],cw,ch,0,0,it.w,it.h);
   }
 }
 function vf(){if(recItems.length)drawFrames();src.requestVideoFrameCallback(vf)}
@@ -604,7 +611,7 @@ pr.addEventListener('wheel',e=>{e.preventDefault();glide=null;offset=clampO(offs
 /* ---------- ajustes ---------- */
 function apply(){
   const r=document.documentElement.style;
-  r.setProperty('--fs',set.fs+'px');r.setProperty('--ph',(set.ph>0?set.ph:40)+'%');r.setProperty('--lensH',Math.round(set.fs*2.95+14)+'px');r.setProperty('--po',set.po/100);r.setProperty('--ta',set.ta);r.setProperty('--cy',set.crop*100+'%');
+  r.setProperty('--fs',set.fs+'px');r.setProperty('--ph',(set.ph>0?set.ph:40)+'%');r.setProperty('--lensH',Math.round(set.fs*2.95+14)+'px');r.setProperty('--po',set.po/100);r.setProperty('--ta',set.ta);
   pr.classList.toggle('hid',set.ph===0);$('#app').classList.toggle('lens',set.ph===-1);
   sc.classList.toggle('mir',!!set.mir);
   vidT();
@@ -649,13 +656,42 @@ $('#noCam').onclick=()=>{$('#gate').hidden=true;toast('Só o teleprompter. Para 
 
 /* ---------- zoom de cada formato ---------- */
 const zf=z=>z.toFixed(1).replace('.',',')+'×';
+const c01=v=>Math.max(0,Math.min(1,v));
+const mirOn=()=>!!stream&&facing==='user';
 function vidT(){
-  const m=stream&&facing==='user'?'scaleX(-1) ':'';
-  vV.style.transform=m+`scale(${set.zV})`;vH.style.transform=m+`scale(${set.zH})`;
+  for(const [k,v] of [['V',vV],['H',vH]]){
+    const pos=`${set['x'+k]*100}% ${set['y'+k]*100}%`;
+    v.parentNode.classList.toggle('mir',mirOn());
+    v.style.objectPosition=pos;v.style.transformOrigin=pos;v.style.transform=`scale(${set['z'+k]})`;
+  }
   $('#zVv').textContent=zf(set.zV);$('#zHv').textContent=zf(set.zH);
 }
+/* quanto da imagem sobra escondido em cada eixo, em pixels da tela */
+function ext(k){
+  const p=k==='V'?pV:pH,W=p.clientWidth,H=p.clientHeight,vw=src.videoWidth,vh=src.videoHeight;
+  if(!vw||!W||!H)return [0,0];
+  const s=Math.max(W/vw,H/vh)*set['z'+k];return [vw*s-W,vh*s-H];
+}
+let pd=null;
+[[pV,'V'],[pH,'H']].forEach(([p,k])=>{
+  p.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!stream)return;pd={k,x:e.clientX,y:e.clientY,x0:set['x'+k],y0:set['y'+k]};try{p.setPointerCapture(e.pointerId)}catch(x){}});
+  p.addEventListener('pointermove',e=>{
+    if(!pd||pd.k!==k)return;const [ex,ey]=ext(k);
+    if(ex>1)set['x'+k]=c01(pd.x0-(mirOn()?-1:1)*(e.clientX-pd.x)/ex);
+    if(ey>1)set['y'+k]=c01(pd.y0-(e.clientY-pd.y)/ey);
+    vidT();
+  });
+  const end=()=>{if(pd&&pd.k===k){pd=null;save()}};
+  p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
+});
+$$('.pan button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.p,ey=ext(k)[1];
+  if(!stream){toast('Permita a câmera primeiro.');return}
+  if(ey<2){toast('Este quadro já mostra a imagem inteira de cima a baixo. Aproxime com o + para poder mover.');return}
+  set['y'+k]=c01(set['y'+k]+b.dataset.d*Math.min(.25,40/ey));save();vidT();
+});
 $$('.zm button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.z;set[k]=Math.round(Math.max(1,Math.min(3,set[k]+b.dataset.d*.1))*10)/10;save();vidT()});
-$$('.zm b').forEach(b=>b.onclick=()=>{set[b.dataset.r]=1;save();vidT();toast('Zoom voltou para 1×.')});
+$$('.zm b').forEach(b=>b.onclick=()=>{const k=b.dataset.r.slice(1);set['z'+k]=1;set['x'+k]=.5;set['y'+k]=.5;save();vidT();toast('Zoom e enquadramento voltaram ao normal.')});
 
 /* ---------- medidor de áudio ---------- */
 let vuW=0,vuH=0,lvDb=-90,pkDb=-90,pkT=0,dbT=0;
