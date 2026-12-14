@@ -828,7 +828,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('beforeunload',e=>{if(takes.length||recItems.length){e.preventDefault();e.returnValue=''}});
 
 /* ---------- login e liberação de acesso ---------- */
-const SUPA_URL='', SUPA_KEY='';
+const SUPA_URL='https://gmxskserruwbspwbaegt.supabase.co', SUPA_KEY='sb_publishable_6bEGizjf5Hrv0gftRfKKWA_fN2223zB';
 let sb=null,me=null,signUp=false,uFilter='pendente',users=[],waitT=0,started=false;
 function startApp(){if(started)return;started=true;$('#auth').hidden=true;precheck()}
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
