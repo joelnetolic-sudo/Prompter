@@ -62,6 +62,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .narrow .tag .lbl{display:none}
 #pr{position:absolute;left:0;right:0;top:0;height:var(--ph);min-height:min(100%,180px);background:rgba(0,0,0,var(--po));overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:3;border-radius:14px}
 #pr.hid{display:none}
+#app.lens{padding-top:calc(env(safe-area-inset-top) + var(--lensH,96px))}
+#app.lens #pr{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);height:var(--lensH,96px);min-height:0;border-radius:0 0 16px 16px;background:rgba(0,0,0,.94);z-index:9;border-bottom:1px solid #2b2d32}
 #sc{position:absolute;inset:0}
 #sc.mir{transform:scaleX(-1)}
 #tx{position:relative;margin:0;padding:0 7%;font-size:var(--fs);line-height:1.32;font-weight:700;text-align:var(--ta);color:#fff;overflow-wrap:break-word;will-change:transform;text-shadow:0 1px 3px rgba(0,0,0,.7)}
@@ -234,7 +236,7 @@ input[type=range]{accent-color:var(--rec);height:30px;width:100%}
 <div class="sheet" id="sSet" role="dialog" aria-modal="true" aria-labelledby="hA">
   <div class="card">
     <div class="hd"><h2 id="hA">Ajustes</h2><button class="ok" data-close>Fechar</button></div>
-    <div class="f"><label for="kph">Área do texto</label><select id="kph" data-k="ph"><option value="0">Esconder texto</option><option value="30">Faixa pequena (30%)</option><option value="40">Topo (40%)</option><option value="55">Metade (55%)</option><option value="100">Tela toda</option></select></div>
+    <div class="f"><label for="kph">Área do texto</label><select id="kph" data-k="ph"><option value="-1">Colado na câmera (2 linhas)</option><option value="0">Esconder texto</option><option value="30">Faixa pequena (30%)</option><option value="40">Topo (40%)</option><option value="55">Metade (55%)</option><option value="100">Tela toda</option></select></div>
     <div class="f"><label for="kpo">Escurecer fundo do texto</label><input id="kpo" type="range" min="0" max="90" step="5" data-k="po"></div>
     <div class="f"><label for="kta">Alinhamento</label><select id="kta" data-k="ta"><option value="center">Centralizado</option><option value="left">À esquerda</option></select></div>
     <div class="f"><label for="kmir">Espelhar texto (vidro de teleprompter)</label><input id="kmir" type="checkbox" data-k="mir"></div>
@@ -336,7 +338,7 @@ const topOf=n=>tops.length?tops[Math.min(n,tops.length-1)]:0;
 function measure(){
   const H=pr.clientHeight;if(!H)return;
   lineH=parseFloat(getComputedStyle(tx).fontSize)*1.32;
-  readY=Math.round(Math.max(lineH*1.15,H*.24));
+  readY=set.ph===-1?6:Math.round(Math.max(lineH*1.15,H*.24));
   tx.style.paddingTop=readY+'px';tx.style.paddingBottom=H+'px';
   mark.style.top=(readY+lineH/2)+'px';
   tops=spans.map(s=>s.offsetTop);
@@ -602,8 +604,8 @@ pr.addEventListener('wheel',e=>{e.preventDefault();glide=null;offset=clampO(offs
 /* ---------- ajustes ---------- */
 function apply(){
   const r=document.documentElement.style;
-  r.setProperty('--fs',set.fs+'px');r.setProperty('--ph',(set.ph||40)+'%');r.setProperty('--po',set.po/100);r.setProperty('--ta',set.ta);r.setProperty('--cy',set.crop*100+'%');
-  pr.classList.toggle('hid',!set.ph);
+  r.setProperty('--fs',set.fs+'px');r.setProperty('--ph',(set.ph>0?set.ph:40)+'%');r.setProperty('--lensH',Math.round(set.fs*2.95+14)+'px');r.setProperty('--po',set.po/100);r.setProperty('--ta',set.ta);r.setProperty('--cy',set.crop*100+'%');
+  pr.classList.toggle('hid',set.ph===0);$('#app').classList.toggle('lens',set.ph===-1);
   sc.classList.toggle('mir',!!set.mir);
   vidT();
   $('#tV').setAttribute('aria-pressed',set.fV);$('#tH').setAttribute('aria-pressed',set.fH);
