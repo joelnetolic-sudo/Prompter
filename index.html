@@ -49,11 +49,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <style>
 #stage{grid-area:stage;position:relative;overflow:hidden;margin:0 8px}
 .pane{position:absolute;border-radius:16px;overflow:hidden;background:#1a1b1f;border:2px solid #3c3e45;box-shadow:0 0 0 1px #000,0 0 24px rgba(255,255,255,.08)}
-.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--cy,50%)}
-.pane video.mir{transform:scaleX(-1)}
+.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--cy,50%);transform-origin:50% var(--cy,50%)}
+.zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.62);border-radius:22px;z-index:4;color:#fff}
+.zm button{width:42px;height:40px;font-size:22px;font-weight:700;display:grid;place-items:center}
+.zm b{font-size:13px;font-variant-numeric:tabular-nums;min-height:22px;display:grid;place-items:center;cursor:pointer}
 .pane.off video{opacity:.22}
 .pane.rec{border-color:var(--rec)}
-.tag{position:absolute;left:8px;bottom:8px;height:36px;padding:0 12px;border-radius:18px;background:rgba(0,0,0,.62);font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px;color:#fff;z-index:2}
+.tag{position:absolute;left:8px;bottom:8px;height:36px;padding:0 12px;border-radius:18px;background:rgba(0,0,0,.62);font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px;color:#fff;z-index:4}
 .tag i{width:16px;height:16px;border-radius:5px;border:2px solid #fff;display:grid;place-items:center}
 .tag[aria-pressed=true] i{background:var(--rec);border-color:var(--rec)}
 .tag[aria-pressed=true] i::after{content:"";width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
@@ -76,8 +78,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #toast.on{opacity:1}
 </style>
 <main id="stage">
-  <div class="pane" id="pV"><video playsinline muted autoplay></video><button class="tag" id="tV" aria-pressed="true"><i></i><span class="lbl">Em pé</span> 9:16</button></div>
-  <div class="pane" id="pH"><video playsinline muted autoplay></video><button class="tag" id="tH" aria-pressed="true"><i></i><span class="lbl">Deitado</span> 16:9</button></div>
+  <div class="pane" id="pV"><video playsinline muted autoplay></video><button class="tag" id="tV" aria-pressed="true"><i></i><span class="lbl">Em pé</span> 9:16</button><div class="zm"><button data-z="zV" data-d="1" aria-label="Aproximar vertical">+</button><b data-r="zV" id="zVv" title="Voltar para 1×">1,0×</b><button data-z="zV" data-d="-1" aria-label="Afastar vertical">−</button></div></div>
+  <div class="pane" id="pH"><video playsinline muted autoplay></video><button class="tag" id="tH" aria-pressed="true"><i></i><span class="lbl">Deitado</span> 16:9</button><div class="zm"><button data-z="zH" data-d="1" aria-label="Aproximar horizontal">+</button><b data-r="zH" id="zHv" title="Voltar para 1×">1,0×</b><button data-z="zH" data-d="-1" aria-label="Afastar horizontal">−</button></div></div>
   <section id="pr" aria-label="Teleprompter (arraste para rolar)">
     <div id="sc"><div id="tx"></div></div>
     <div id="mark"></div>
@@ -151,6 +153,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #modeB{gap:5px;padding:0 8px;font-size:16px}
 #dm{width:8px;height:8px;border-radius:50%;background:#55575e}
 #dm.hot{background:var(--ok)}
+.au{display:flex;align-items:center;gap:10px}
+#micB{height:42px;padding:0 12px;border-radius:21px;border:1.5px solid #44464d;background:var(--panel);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;max-width:48%;white-space:nowrap}
+#micB span{overflow:hidden;text-overflow:ellipsis}
+#vu{flex:1;height:22px;display:block;min-width:60px}
+#db{width:62px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#db.hot{color:var(--rec);font-weight:700}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:center;gap:4px}
 .tb{display:grid;justify-items:center;gap:3px;font-size:12px;color:var(--mute);min-width:52px;min-height:52px;padding:4px;border-radius:12px}
 .tb svg{color:var(--ink);width:24px;height:24px}
@@ -159,6 +167,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #rec.on i{width:28px;height:28px;border-radius:7px}
 </style>
 <footer id="bar">
+  <div class="au">
+    <button id="micB" aria-label="Escolher microfone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micL">Microfone</span><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg></button>
+    <canvas id="vu" aria-label="Nível do áudio"></canvas>
+    <span id="db">— dB</span>
+  </div>
   <div class="pills">
     <div class="pill"><button id="modeB" aria-label="Modo de rolagem (toque para trocar)"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b id="modeL">Auto</b><span id="dm"></span></button></div>
     <div class="pill"><button id="velM" aria-label="Mais devagar">−</button><b>Vel <span id="velV">9</span></b><button id="velP" aria-label="Mais rápido">+</button></div>
@@ -192,10 +205,11 @@ textarea{width:100%;min-height:44vh;background:#0f1012;border:1px solid var(--li
 .f select{height:44px;border-radius:10px;background:#0f1012;border:1px solid var(--line);padding:0 10px;font-size:16px;width:100%}
 .f input[type=checkbox]{width:26px;height:26px;accent-color:var(--rec);justify-self:start}
 input[type=range]{accent-color:var(--rec);height:30px;width:100%}
-#meter{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
-#lvl{position:absolute;left:0;top:0;bottom:0;width:0;background:#6b6e75}
-#lvl.hot{background:var(--ok)}
-#thr{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;text-align:left;background:#0f1012}
+.mi[aria-pressed=true]{border-color:var(--rec);background:#24171a}
+.mi span{flex:1;overflow-wrap:anywhere}
+.mi em{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;background:#2b2d33;white-space:nowrap}
+.mi em.ext{background:#16351f;color:#8ff0a4}
 .take{border-top:1px solid var(--line);padding:14px 0}
 .take h3{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
@@ -229,10 +243,18 @@ input[type=range]{accent-color:var(--rec);height:30px;width:100%}
     <div class="f"><label for="kcrop">Enquadramento dos cortes</label><select id="kcrop" data-k="crop"><option value="0.5">Centro</option><option value="0.3">Mais para cima</option></select></div>
     <div class="f"><label for="klang">Idioma do modo Voz</label><select id="klang" data-k="lang"><option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en-US">Inglês</option><option value="es-ES">Espanhol</option></select></div>
     <div class="f"><label for="ksens">Sensibilidade do modo Ritmo</label><input id="ksens" type="range" min="1" max="10" step="1" data-k="sens"></div>
-    <div class="f"><span>Microfone (a barra fica verde quando o modo Ritmo te ouve)</span><div id="meter"><div id="lvl"></div><div id="thr"></div></div></div>
+    <p class="note">No modo Ritmo, o tracinho branco no medidor de áudio mostra a partir de qual volume o texto anda.</p>
     <p class="note" id="info"></p>
     <p class="note">Modos: <b>Auto</b> rola sozinho na velocidade escolhida. <b>Voz</b> segue as palavras que você fala. <b>Ritmo</b> rola enquanto você fala e para nas pausas.</p>
     <p class="note">No computador: Espaço inicia ou pausa o texto, R grava, setas ↑ ↓ (ou Page Up/Down de um passador de slides) mudam de linha, + e − mudam a velocidade.</p>
+  </div>
+</div>
+
+<div class="sheet" id="sMic" role="dialog" aria-modal="true" aria-labelledby="hM">
+  <div class="card">
+    <div class="hd"><h2 id="hM">Microfone</h2><button class="ok" data-close>Fechar</button></div>
+    <div id="micList"></div>
+    <p class="note">Ligou um microfone agora? Ele aparece nesta lista sozinho. No iPhone e no iPad, o microfone com fio ou USB costuma virar o principal assim que é conectado. Se o microfone for desconectado, o app volta para o interno.</p>
   </div>
 </div>
 
@@ -250,7 +272,7 @@ input[type=range]{accent-color:var(--rec);height:30px;width:100%}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const stage=$('#stage'), pV=$('#pV'), pH=$('#pH'), vV=$('#pV video'), vH=$('#pH video'), src=vH;
-const pr=$('#pr'), sc=$('#sc'), tx=$('#tx'), mark=$('#mark'), lvl=$('#lvl'), thrEl=$('#thr'), ta=$('#ta'), dm=$('#dm');
+const pr=$('#pr'), sc=$('#sc'), tx=$('#tx'), mark=$('#mark'), ta=$('#ta'), dm=$('#dm'), vu=$('#vu'), vctx=vu.getContext('2d');
 const LS={get(k,d){try{const v=localStorage.getItem('pd.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pd.'+k,JSON.stringify(v))}catch(e){}}};
 const SAMPLE=`Você já se perguntou por que o gelo flutua na água?
 
@@ -261,7 +283,7 @@ Quando ela congela, as moléculas se organizam numa rede cristalina cheia de esp
 É por isso que os lagos congelam de cima para baixo, e a vida continua lá embaixo.
 
 Salva esse vídeo e manda para quem vai fazer o ENEM!`;
-const D={fs:30,ph:40,po:55,ta:'center',mir:false,cd:3,q:'1080',crop:.5,lang:'pt-BR',sens:6,vel:9,mode:'auto',fV:true,fH:true};
+const D={fs:30,ph:40,po:55,ta:'center',mir:false,cd:3,q:'1080',crop:.5,lang:'pt-BR',sens:6,vel:9,mode:'auto',fV:true,fH:true,zV:1,zH:1,mic:''};
 const set=Object.assign({},D,LS.get('set',{}));
 let script=LS.get('script',SAMPLE), facing=LS.get('facing','user');
 const save=()=>LS.set('set',set);
@@ -430,13 +452,14 @@ async function startCam(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
   const big=set.q==='1080';
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:big?3840:1920},height:{ideal:big?2160:1080},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:big?3840:1920},height:{ideal:big?2160:1080},frameRate:{ideal:30}},audio:{deviceId:set.mic?{ideal:set.mic}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   }catch(e){
     if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')){stream=null;showHelp(framed?'framed':'denied');return}
     try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true})}
     catch(e2){stream=null;if(e2&&e2.name==='NotAllowedError')showHelp(framed?'framed':'denied');else{$('#gate').hidden=false;$('#gerr').textContent=camMsg(e2)}return}
   }
-  for(const v of [vV,vH]){v.srcObject=stream;v.classList.toggle('mir',facing==='user');try{await v.play()}catch(e){}}
+  for(const v of [vV,vH]){v.srcObject=stream;try{await v.play()}catch(e){}}
+  vidT();
   $('#gate').hidden=true;$('#help').hidden=true;$('#gate').classList.remove('helping','framed');
   setupAudio();
   if(rvfc&&!vfOn){vfOn=true;src.requestVideoFrameCallback(vf)}
@@ -448,7 +471,9 @@ function setupAudio(){
     if(srcNode)srcNode.disconnect();
     srcNode=ac.createMediaStreamSource(new MediaStream([at]));
     an=ac.createAnalyser();an.fftSize=1024;abuf=new Float32Array(an.fftSize);srcNode.connect(an);
+    at.onended=micLost;
   }catch(e){an=null}
+  updMic();
 }
 async function precheck(){
   if(framed){showHelp('framed');return}
@@ -470,7 +495,8 @@ function pickMime(){
 function drawFrames(){
   const vw=src.videoWidth,vh=src.videoHeight;if(!vw)return;
   for(const it of recItems){
-    const A=it.w/it.h;let cw,ch;if(vw/vh>A){ch=vh;cw=vh*A}else{cw=vw;ch=vw/A}
+    const A=it.w/it.h,z=it.k==='em-pe'?set.zV:set.zH;let cw,ch;if(vw/vh>A){ch=vh;cw=vh*A}else{cw=vw;ch=vw/A}
+    cw/=z;ch/=z;
     it.ctx.drawImage(src,(vw-cw)/2,(vh-ch)*set.crop,cw,ch,0,0,it.w,it.h);
   }
 }
@@ -480,7 +506,7 @@ function recUI(on){
   const b=$('#rec');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Parar gravação':'Gravar');
   $('#recInfo').hidden=!on;$('#brand').hidden=on;$('#clock').textContent='00:00';lastSec=-1;
   pV.classList.toggle('rec',on&&set.fV);pH.classList.toggle('rec',on&&set.fH);
-  ['#tV','#tH','#flip'].forEach(s=>$(s).disabled=on);
+  ['#tV','#tH','#flip','#micB'].forEach(s=>$(s).disabled=on);
 }
 function countdown(n){return new Promise(res=>{const el=$('#cd');let k=n;el.textContent=k;el.hidden=false;const iv=setInterval(()=>{if(--k<=0){clearInterval(iv);el.hidden=true;res(true)}else el.textContent=k},1000);cdCancel=()=>{clearInterval(iv);el.hidden=true;res(false)}})}
 async function toggleRec(){
@@ -546,11 +572,13 @@ const thr=()=>.004+(10-set.sens)*.004;
 const pps=()=>wpm()/60/wpl*lineH;
 function frame(t){
   const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;
+  let rDb=-90,pDb=-90;
   if(an){
-    an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i+=2)s+=abuf[i]*abuf[i];
-    const l=Math.sqrt(s/(abuf.length/2));if(l>thr())speakUntil=t+450;
-    lvl.style.width=Math.min(100,l*500)+'%';lvl.classList.toggle('hot',t<speakUntil);
+    an.getFloatTimeDomainData(abuf);let s=0,pk=0;for(let i=0;i<abuf.length;i++){const a=abuf[i];s+=a*a;if(a>pk)pk=a;else if(-a>pk)pk=-a}
+    const l=Math.sqrt(s/abuf.length);if(l>thr())speakUntil=t+450;
+    rDb=20*Math.log10(l||1e-5);pDb=20*Math.log10(pk||1e-5);
   }
+  drawVU(t,dt,rDb,pDb);
   dm.classList.toggle('hot',set.mode==='voz'?listening:(set.mode==='ritmo'&&t<speakUntil));
   if(!drag&&spans.length){
     if(glide!=null){offset+=(glide-offset)*Math.min(1,dt*9);if(Math.abs(glide-offset)<.5){offset=glide;glide=null}}
@@ -577,10 +605,10 @@ function apply(){
   r.setProperty('--fs',set.fs+'px');r.setProperty('--ph',(set.ph||40)+'%');r.setProperty('--po',set.po/100);r.setProperty('--ta',set.ta);r.setProperty('--cy',set.crop*100+'%');
   pr.classList.toggle('hid',!set.ph);
   sc.classList.toggle('mir',!!set.mir);
+  vidT();
   $('#tV').setAttribute('aria-pressed',set.fV);$('#tH').setAttribute('aria-pressed',set.fH);
   pV.classList.toggle('off',!set.fV);pH.classList.toggle('off',!set.fH);
   $('#velV').textContent=set.vel;
-  thrEl.style.left=Math.min(98,thr()*500)+'%';
   save();layout();measure();
 }
 function fillSet(){
@@ -617,6 +645,63 @@ $('#retry').onclick=()=>startCam();
 $('#reload').onclick=()=>location.reload();
 $('#noCam').onclick=()=>{$('#gate').hidden=true;toast('Só o teleprompter. Para gravar, toque no botão vermelho.')};
 
+/* ---------- zoom de cada formato ---------- */
+const zf=z=>z.toFixed(1).replace('.',',')+'×';
+function vidT(){
+  const m=stream&&facing==='user'?'scaleX(-1) ':'';
+  vV.style.transform=m+`scale(${set.zV})`;vH.style.transform=m+`scale(${set.zH})`;
+  $('#zVv').textContent=zf(set.zV);$('#zHv').textContent=zf(set.zH);
+}
+$$('.zm button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.z;set[k]=Math.round(Math.max(1,Math.min(3,set[k]+b.dataset.d*.1))*10)/10;save();vidT()});
+$$('.zm b').forEach(b=>b.onclick=()=>{set[b.dataset.r]=1;save();vidT();toast('Zoom voltou para 1×.')});
+
+/* ---------- medidor de áudio ---------- */
+let vuW=0,vuH=0,lvDb=-90,pkDb=-90,pkT=0,dbT=0;
+const dbEl=$('#db');
+function sizeVU(){const r=vu.getBoundingClientRect(),d=devicePixelRatio||1;vuW=vu.width=Math.max(1,Math.round(r.width*d));vuH=vu.height=Math.max(1,Math.round(r.height*d))}
+const fr=d=>Math.max(0,Math.min(1,(d+60)/60));
+function drawVU(t,dt,rDb,pDb){
+  lvDb=rDb>lvDb?rDb:Math.max(rDb,lvDb-dt*26);
+  if(pDb>=pkDb){pkDb=pDb;pkT=t+1200}else if(t>pkT)pkDb=Math.max(-90,pkDb-dt*20);
+  const n=30,g=Math.max(1,Math.round(vuW/160)),sw=(vuW-g*(n-1))/n,L=fr(lvDb),pi=Math.ceil(fr(pkDb)*n)-1;
+  vctx.clearRect(0,0,vuW,vuH);
+  for(let i=0;i<n;i++){const f=(i+1)/n,col=f>.9?'#ff453a':f>.7?'#ffd23f':'#30d158';vctx.fillStyle=(f<=L+1e-6||(i===pi&&pi>0))?col:'#2b2d32';vctx.fillRect(Math.round(i*(sw+g)),0,Math.ceil(sw),vuH)}
+  if(set.mode==='ritmo'){const x=fr(20*Math.log10(thr()))*vuW;vctx.fillStyle='#fff';vctx.fillRect(Math.round(x)-1,0,Math.max(2,Math.round(vuH/8)),vuH)}
+  if(t>dbT&&dbEl){dbT=t+150;const el=dbEl;el.textContent=an&&lvDb>-59?Math.round(lvDb)+' dB':'— dB';el.classList.toggle('hot',pkDb>-3)}
+}
+
+/* ---------- escolher o microfone ---------- */
+const kindOf=d=>/padr[aã]o|default|communications|comunica/i.test(d.deviceId+' '+d.label)?['Padrão','']:/iphone|ipad|built-?in|interno|integrad|embutid|internal|microfone do|macbook|realtek|array/i.test(d.label)?['Interno','']:['Externo','ext'];
+async function mics(){try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput')}catch(e){return []}}
+async function updMic(){
+  const at=stream&&stream.getAudioTracks()[0],L=$('#micL');
+  if(!at){L.textContent='Microfone';return}
+  const k=kindOf({deviceId:'',label:at.label||''})[0];
+  L.textContent=k==='Padrão'?'Interno':k;$('#micB').title=at.label||'';
+}
+async function renderMics(){
+  const box=$('#micList'),list=await mics(),at=stream&&stream.getAudioTracks()[0],curId=at&&at.getSettings?at.getSettings().deviceId:'';
+  if(!stream||!list.some(d=>d.label)){box.innerHTML='<p class="note">Permita a câmera e o microfone primeiro para ver a lista.</p>';return}
+  box.innerHTML=list.map((d,i)=>{const [k,c]=kindOf(d);return `<button class="mi" data-i="${i}" aria-pressed="${d.deviceId===curId||(!!at&&d.label===at.label&&d.deviceId!=='default')}"><span>${esc(d.label||'Microfone '+(i+1))}</span><em class="${c}">${k}</em></button>`}).join('');
+  box.querySelectorAll('.mi').forEach(b=>b.onclick=()=>useMic(list[+b.dataset.i].deviceId));
+}
+async function useMic(id){
+  if(recItems.length){toast('Pare a gravação para trocar o microfone.');return}
+  if(!stream){toast('Permita a câmera primeiro.');return}
+  const opt={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  stream.getAudioTracks().forEach(t=>{t.onended=null;stream.removeTrack(t);t.stop()});
+  let s;
+  try{s=await navigator.mediaDevices.getUserMedia({audio:Object.assign({deviceId:id?{exact:id}:undefined},opt)})}
+  catch(e){try{s=await navigator.mediaDevices.getUserMedia({audio:opt});toast('Não consegui usar esse microfone. Voltei para o padrão.');id=''}catch(e2){toast('Não consegui abrir o microfone.');return}}
+  stream.addTrack(s.getAudioTracks()[0]);
+  set.mic=id||'';save();setupAudio();
+  if(id)toast('Microfone: '+(s.getAudioTracks()[0].label||'selecionado'));
+  if($('#sMic').classList.contains('open'))renderMics();
+}
+function micLost(){if(recItems.length||!stream)return;toast('O microfone foi desconectado. Voltei para o interno.');useMic('')}
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if($('#sMic').classList.contains('open'))renderMics();else if(stream)toast('Microfones mudaram. Toque no botão do microfone para escolher.')});
+$('#micB').onclick=()=>{openSheet('sMic');renderMics()};
+
 /* ---------- painéis ---------- */
 function wc(){const n=ta.value.split(/\s+/).filter(Boolean).length,s=Math.round(n/wpm()*60);$('#wc').textContent=`${n} palavras · cerca de ${fmtDur(s)} na velocidade ${set.vel}`}
 function openSheet(id){if(id==='sScript'){ta.value=script;wc()}if(id==='sSet')fillSet();$('#'+id).classList.add('open')}
@@ -650,6 +735,7 @@ addEventListener('beforeunload',e=>{if(takes.length||recItems.length){e.preventD
 
 /* ---------- início ---------- */
 const ro=new ResizeObserver(()=>{layout();measure()});ro.observe(pr);ro.observe(stage);
+const rv=new ResizeObserver(sizeVU);rv.observe(vu);
 renderScript();apply();setMode(set.mode,true);renderTakes();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
 precheck();
