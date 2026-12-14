@@ -247,7 +247,7 @@ input[type=range]{accent-color:var(--rec);height:30px;width:100%}
     <div class="f"><label for="kta">Alinhamento</label><select id="kta" data-k="ta"><option value="center">Centralizado</option><option value="left">À esquerda</option></select></div>
     <div class="f"><label for="kmir">Espelhar texto (vidro de teleprompter)</label><input id="kmir" type="checkbox" data-k="mir"></div>
     <div class="f"><label for="kcd">Contagem antes de gravar</label><select id="kcd" data-k="cd"><option value="0">Sem contagem</option><option value="3">3 segundos</option><option value="5">5 segundos</option></select></div>
-    <div class="f"><label for="kq">Qualidade</label><select id="kq" data-k="q"><option value="1080">1080p (melhor)</option><option value="720">720p (aparelho mais leve)</option></select></div>
+    <div class="f"><label for="kq">Qualidade</label><select id="kq" data-k="q"><option value="1080">1080p (recomendado, mais fluido)</option><option value="4k">1080p com câmera 4K (mais nítido, pode travar)</option><option value="720">720p (aparelho mais leve)</option></select></div>
     <p class="note">Enquadramento: arraste a imagem dentro de cada quadro, ou use as setas ▲ ▼, para escolher o que aparece em cada vídeo. Toque no número do zoom para voltar ao normal.</p>
     <div class="f"><label for="klang">Idioma do modo Voz</label><select id="klang" data-k="lang"><option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en-US">Inglês</option><option value="es-ES">Espanhol</option></select></div>
     <div class="f"><label for="ksens">Sensibilidade do modo Ritmo</label><input id="ksens" type="range" min="1" max="10" step="1" data-k="sens"></div>
@@ -458,7 +458,7 @@ async function startCam(){
   $('#gerr').textContent='';
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showHelp(framed?'framed':'insecure');return}
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  const big=set.q==='1080';
+  const big=set.q==='4k';
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:big?3840:1920},height:{ideal:big?2160:1080},frameRate:{ideal:30}},audio:{deviceId:set.mic?{ideal:set.mic}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   }catch(e){
@@ -623,7 +623,8 @@ function apply(){
 function fillSet(){
   $$('[data-k]').forEach(el=>{const v=set[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=String(v)});
   const m=pickMime();
-  $('#info').textContent=(src.videoWidth?`Câmera: ${src.videoWidth}×${src.videoHeight}. `:'')+(m?`Arquivos: ${m.split(';')[0].replace('video/','').toUpperCase()}.`:'')+(m.includes('webm')?' O Instagram não aceita WEBM; para MP4 use o Chrome atualizado ou o Safari.':'');
+  const vt=stream&&stream.getVideoTracks()[0],fps=vt&&vt.getSettings?Math.round(vt.getSettings().frameRate||0):0,mt=stream&&stream.getAudioTracks()[0];
+  $('#info').textContent=(src.videoWidth?`Câmera: ${src.videoWidth}×${src.videoHeight}${fps?' a '+fps+' quadros/s':''}. `:'')+(mt&&mt.label?`Microfone: ${mt.label}. `:'')+(m?`Arquivos: ${m.split(';')[0].replace('video/','').toUpperCase()}.`:'')+(m.includes('webm')?' O Instagram não aceita WEBM; para MP4 use o Chrome atualizado ou o Safari.':'');
 }
 $$('[data-k]').forEach(el=>el.addEventListener(el.type==='range'?'input':'change',()=>{
   const k=el.dataset.k;let v=el.type==='checkbox'?el.checked:el.value;
