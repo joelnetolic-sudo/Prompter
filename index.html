@@ -41,6 +41,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div id="brand">Prompter Duplo</div>
   <div id="recInfo" hidden><span class="dot"></span><span id="clock">00:00</span></div>
   <div class="grp">
+    <button class="ib" id="usersB" hidden aria-label="Usuários"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3 6"/></svg><span id="nP"></span></button>
     <button class="ib" id="takesB" aria-label="Takes gravados"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span id="nT">0</span></button>
     <button class="ib" id="flip" aria-label="Trocar câmera" title="Trocar câmera"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button>
   </div>
@@ -252,6 +253,7 @@ input[type=range]{accent-color:var(--rec);height:30px;width:100%}
     <div class="f"><label for="klang">Idioma do modo Voz</label><select id="klang" data-k="lang"><option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en-US">Inglês</option><option value="es-ES">Espanhol</option></select></div>
     <div class="f"><label for="ksens">Sensibilidade do modo Ritmo</label><input id="ksens" type="range" min="1" max="10" step="1" data-k="sens"></div>
     <p class="note">No modo Ritmo, o tracinho branco no medidor de áudio mostra a partir de qual volume o texto anda.</p>
+    <div class="f" id="acctRow" hidden><span id="acct"></span><button class="btn" id="outB" style="justify-self:end">Sair da conta</button></div>
     <p class="note" id="info"></p>
     <p class="note">Modos: <b>Auto</b> rola sozinho na velocidade escolhida. <b>Voz</b> segue as palavras que você fala. <b>Ritmo</b> rola enquanto você fala e para nas pausas.</p>
     <p class="note">No computador: Espaço inicia ou pausa o texto, R grava, setas ↑ ↓ (ou Page Up/Down de um passador de slides) mudam de linha, + e − mudam a velocidade.</p>
@@ -271,6 +273,59 @@ input[type=range]{accent-color:var(--rec);height:30px;width:100%}
     <div class="hd"><h2 id="hT">Takes</h2><button class="ok" data-close>Fechar</button></div>
     <p class="note">Cada take gera um arquivo em pé e um deitado. Eles ficam só nesta página e somem quando ela é fechada: baixe ou salve os que quiser manter.</p>
     <div id="takeList"></div>
+  </div>
+</div>
+
+<style>
+#auth{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 20%,#26282e,#0b0c0e 70%);display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));overflow:auto}
+#auth .box{width:min(420px,100%);display:grid;gap:14px}
+#auth h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1.05;text-align:center}
+#auth .sub{margin:0;color:var(--mute);text-align:center}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{height:42px;border-radius:9px;font-weight:700;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:#30323a;color:var(--ink)}
+.fld{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.fld input{height:50px;border-radius:12px;border:1px solid var(--line);background:#0f1012;padding:0 14px;font-size:17px;color:var(--ink)}
+#auth .big{width:100%}
+#aMsg{margin:0;min-height:1.4em;text-align:center}
+#aMsg.err{color:#ffb4ae}
+#aWait{text-align:center;display:grid;gap:12px;justify-items:center}
+#aWait h2{margin:0;font-size:26px}
+#aWait p{margin:0;color:var(--mute);max-width:34ch}
+.uRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.uRow b{display:block;overflow-wrap:anywhere}
+.uRow small{color:var(--mute);overflow-wrap:anywhere}
+.uRow .btns{margin:0;justify-content:flex-end}
+.st{font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;background:#2b2d33;margin-left:6px}
+.st.liberado{background:#16351f;color:#8ff0a4}.st.pendente{background:#3a2e10;color:#ffd77a}.st.bloqueado{background:#3a1715;color:#ffb4ae}
+#nP:empty{display:none}
+#nP{background:var(--rec);color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
+</style>
+<div id="auth" hidden>
+  <div class="box" id="aForm">
+    <h1>Prompter Duplo</h1>
+    <p class="sub">Entre com a sua conta. Quem cria conta nova precisa esperar a liberação do administrador.</p>
+    <div class="tabs" role="group" aria-label="Entrar ou criar conta"><button id="tIn" aria-pressed="true">Entrar</button><button id="tUp" aria-pressed="false">Criar conta</button></div>
+    <label class="fld" id="fNome" hidden>Seu nome<input id="aNome" autocomplete="name" maxlength="80"></label>
+    <label class="fld">E-mail<input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
+    <label class="fld">Senha<input id="aPass" type="password" autocomplete="current-password" minlength="6"></label>
+    <button class="big" id="aGo">Entrar</button>
+    <p id="aMsg" role="status"></p>
+  </div>
+  <div class="box" id="aWait" hidden>
+    <h2 id="wT">Pedido enviado</h2>
+    <p id="wP">O administrador precisa liberar o seu acesso. Assim que ele liberar, toque em Verificar de novo.</p>
+    <button class="big" id="wChk">Verificar de novo</button>
+    <button class="link" id="wOut">Sair desta conta</button>
+  </div>
+</div>
+
+<div class="sheet" id="sUsers" role="dialog" aria-modal="true" aria-labelledby="hU">
+  <div class="card">
+    <div class="hd"><h2 id="hU">Usuários</h2><button class="ok" data-close>Fechar</button></div>
+    <div class="tabs" role="group" aria-label="Filtrar" id="uTabs" style="grid-template-columns:repeat(3,1fr)"><button data-f="pendente" aria-pressed="true">Pendentes</button><button data-f="liberado" aria-pressed="false">Liberados</button><button data-f="bloqueado" aria-pressed="false">Bloqueados</button></div>
+    <div id="uList"></div>
+    <div class="btns"><button class="btn" id="uRef">Atualizar lista</button></div>
   </div>
 </div>
 
@@ -772,12 +827,90 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('beforeunload',e=>{if(takes.length||recItems.length){e.preventDefault();e.returnValue=''}});
 
+/* ---------- login e liberação de acesso ---------- */
+const SUPA_URL='', SUPA_KEY='';
+let sb=null,me=null,signUp=false,uFilter='pendente',users=[],waitT=0,started=false;
+function startApp(){if(started)return;started=true;$('#auth').hidden=true;precheck()}
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const aMsg=(t,err)=>{const m=$('#aMsg');m.textContent=t||'';m.classList.toggle('err',!!err)};
+function trErr(e){const m=(e&&e.message||'')+'';return /invalid login/i.test(m)?'E-mail ou senha incorretos.':/already registered|already been registered/i.test(m)?'Esse e-mail já tem conta. Use Entrar.':/password.*(6|short|least)/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':/not confirmed/i.test(m)?'Confirme o seu e-mail (veja a caixa de entrada) e tente de novo.':/rate|too many/i.test(m)?'Muitas tentativas. Espere um minuto e tente de novo.':/valid email|invalid.*email/i.test(m)?'Confira o e-mail digitado.':/fetch|network/i.test(m)?'Sem conexão com o servidor. Confira a internet.':'Não deu certo: '+m}
+function showForm(){$('#auth').hidden=false;$('#aForm').hidden=false;$('#aWait').hidden=true}
+function showWait(st){
+  $('#auth').hidden=false;$('#aForm').hidden=true;$('#aWait').hidden=false;
+  $('#wT').textContent=st==='bloqueado'?'Acesso bloqueado':'Pedido enviado';
+  $('#wP').textContent=st==='bloqueado'?'O administrador bloqueou este acesso. Fale com ele se achar que foi engano.':`Conta criada para ${me?me.email:'você'}. O administrador precisa liberar o seu acesso. Assim que ele liberar, toque em Verificar de novo.`;
+  $('#wChk').hidden=st==='bloqueado';
+  clearInterval(waitT);if(st==='pendente')waitT=setInterval(afterLogin,20000);
+}
+function setTab(up){signUp=up;$('#tIn').setAttribute('aria-pressed',!up);$('#tUp').setAttribute('aria-pressed',up);$('#fNome').hidden=!up;$('#aGo').textContent=up?'Criar conta':'Entrar';$('#aPass').autocomplete=up?'new-password':'current-password';aMsg('')}
+async function initAuth(){
+  if(!SUPA_URL){startApp();return}
+  showForm();aMsg('Carregando…');
+  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js');sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}
+  catch(e){aMsg('Não consegui carregar o login. Confira a internet e recarregue.',true);return}
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session)await afterLogin();else aMsg('');
+}
+async function afterLogin(){
+  const {data:u}=await sb.auth.getUser();
+  if(!u||!u.user){clearInterval(waitT);showForm();aMsg('');return}
+  const {data,error}=await sb.from('perfis').select('id,email,nome,status,admin').eq('id',u.user.id).maybeSingle();
+  if(error||!data){showForm();aMsg(error?trErr(error):'Conta sem cadastro. Fale com o administrador.',true);return}
+  me=data;
+  if(me.status!=='liberado'){showWait(me.status);return}
+  clearInterval(waitT);
+  if(me.admin){$('#usersB').hidden=false;countPend()}
+  $('#acct').textContent=`Conectado como ${me.email}.`;$('#acctRow').hidden=false;
+  startApp();
+}
+async function goAuth(){
+  const email=$('#aEmail').value.trim(),pass=$('#aPass').value,nome=$('#aNome').value.trim();
+  if(!email||!pass){aMsg('Preencha e-mail e senha.',true);return}
+  if(signUp&&pass.length<6){aMsg('A senha precisa ter pelo menos 6 caracteres.',true);return}
+  $('#aGo').disabled=true;aMsg(signUp?'Criando conta…':'Entrando…');
+  try{
+    const r=signUp?await sb.auth.signUp({email,password:pass,options:{data:{nome}}}):await sb.auth.signInWithPassword({email,password:pass});
+    if(r.error)throw r.error;
+    if(signUp&&!r.data.session){aMsg('Conta criada. Confirme o e-mail que enviamos para '+email+' e depois toque em Entrar.');setTab(false);return}
+    aMsg('');await afterLogin();
+  }catch(e){aMsg(trErr(e),true)}
+  finally{$('#aGo').disabled=false}
+}
+$('#tIn').onclick=()=>setTab(false);$('#tUp').onclick=()=>setTab(true);
+$('#aGo').onclick=goAuth;
+['#aEmail','#aPass','#aNome'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')goAuth()}));
+$('#wChk').onclick=afterLogin;
+const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
+$('#wOut').onclick=signOut;$('#outB').onclick=signOut;
+/* painel do administrador */
+async function countPend(){if(!sb)return;const {count}=await sb.from('perfis').select('id',{count:'exact',head:true}).eq('status','pendente');$('#nP').textContent=count?count:''}
+async function loadUsers(){
+  $('#uList').innerHTML='<p class="note">Carregando…</p>';
+  const {data,error}=await sb.from('perfis').select('id,email,nome,status,admin,criado_em').order('criado_em',{ascending:false});
+  if(error){$('#uList').innerHTML='<p class="note">Não consegui carregar a lista.</p>';return}
+  users=data||[];renderUsers();$('#nP').textContent=users.filter(u=>u.status==='pendente').length||'';
+}
+function renderUsers(){
+  $$('#uTabs button').forEach(b=>{const n=users.filter(u=>u.status===b.dataset.f).length;b.setAttribute('aria-pressed',b.dataset.f===uFilter);b.textContent={pendente:'Pendentes',liberado:'Liberados',bloqueado:'Bloqueados'}[b.dataset.f]+(n?` (${n})`:'')});
+  const L=users.filter(u=>u.status===uFilter);
+  $('#uList').innerHTML=L.length?L.map(u=>`<div class="uRow"><div><b>${esc(u.nome||u.email)}<span class="st ${esc(u.status)}">${esc(u.status)}</span></b><small>${esc(u.email)} · desde ${new Date(u.criado_em).toLocaleDateString('pt-BR')}</small></div><div class="btns">${u.admin?'<small>você</small>':(u.status!=='liberado'?`<button class="btn pri" data-u="${esc(u.id)}" data-s="liberado">Liberar</button>`:'')+(u.status!=='bloqueado'?`<button class="btn" data-u="${esc(u.id)}" data-s="bloqueado">Bloquear</button>`:'')}</div></div>`).join(''):`<p class="note">Nenhum usuário ${({pendente:'pendente',liberado:'liberado',bloqueado:'bloqueado'})[uFilter]}.</p>`;
+}
+$('#uList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-u]');if(!b)return;b.disabled=true;
+  const {error}=await sb.from('perfis').update({status:b.dataset.s}).eq('id',b.dataset.u);
+  if(error){toast('Não consegui mudar este usuário.');b.disabled=false;return}
+  toast(b.dataset.s==='liberado'?'Acesso liberado.':'Acesso bloqueado.');loadUsers();
+});
+$$('#uTabs button').forEach(b=>b.onclick=()=>{uFilter=b.dataset.f;renderUsers()});
+$('#uRef').onclick=loadUsers;
+$('#usersB').onclick=()=>{openSheet('sUsers');loadUsers()};
+
 /* ---------- início ---------- */
 const ro=new ResizeObserver(()=>{layout();measure()});ro.observe(pr);ro.observe(stage);
 const rv=new ResizeObserver(sizeVU);rv.observe(vu);
 renderScript();apply();setMode(set.mode,true);renderTakes();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
-precheck();
+initAuth();
 requestAnimationFrame(frame);
 }
 </script>
